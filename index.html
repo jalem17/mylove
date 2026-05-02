@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+<title>أميرتي فطوم</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap');
+
+    * { 
+        box-sizing: border-box; 
+        -webkit-tap-highlight-color: transparent; 
+        user-select: none;
+    }
+
+    body {
+        margin: 0; padding: 0; font-family: 'Tajawal', sans-serif;
+        background: radial-gradient(circle at top right, #ffd1ff 0%, #faaca8 100%);
+        min-height: 100vh; overflow-x: hidden; scroll-behavior: smooth;
+        overscroll-behavior-y: none;
+    }
+
+    .floating-hearts {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        pointer-events: none; z-index: -1; overflow: hidden;
+    }
+
+    .f-heart {
+        position: absolute; bottom: -20px; font-size: 24px; color: rgba(255, 255, 255, 0.4);
+        animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+        to { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+    }
+
+    .main-container {
+        padding: 20px; padding-bottom: 90px;
+        display: flex; flex-direction: column; align-items: center;
+    }
+
+    .page {
+        display: none; width: 100%; max-width: 400px; animation: fadeIn 0.4s ease;
+    }
+    .page.active { display: flex; flex-direction: column; gap: 20px; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.65);
+        backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+        border-radius: 28px; border: 1px solid rgba(255, 255, 255, 0.8);
+        box-shadow: 0 12px 40px rgba(220, 20, 60, 0.12);
+        padding: 30px 20px; text-align: center;
+    }
+
+    h1 {
+        background: linear-gradient(45deg, #d81b60, #ff4081);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        margin: 0 0 15px 0; font-size: 28px; font-weight: 900;
+    }
+
+    h2 { color: #c2185b; font-size: 22px; margin-top: 0; }
+
+    .badge {
+        display: inline-block; background: rgba(216, 27, 96, 0.1);
+        color: #d81b60; padding: 8px 16px; border-radius: 20px;
+        font-weight: 700; font-size: 15px; border: 1px dashed #d81b60;
+    }
+
+    .heart-wrapper {
+        position: relative; width: 150px; height: 150px; margin: 0 auto 30px;
+        display: flex; justify-content: center; align-items: center;
+    }
+
+    .glow {
+        position: absolute; width: 100%; height: 100%;
+        background: radial-gradient(circle, rgba(255,64,129,0.3) 0%, transparent 70%);
+        animation: glowPulse 2s infinite alternate;
+    }
+
+    @keyframes glowPulse {
+        0% { transform: scale(0.8); opacity: 0.5; }
+        100% { transform: scale(1.2); opacity: 1; }
+    }
+
+    .svg-heart {
+        width: 100px; height: 100px; fill: url(#grad); filter: drop-shadow(0 10px 15px rgba(216, 27, 96, 0.4));
+        animation: heartbeat 1.5s ease-in-out infinite; cursor: pointer; z-index: 2;
+    }
+
+    @keyframes heartbeat {
+        0% { transform: scale(1); }
+        15% { transform: scale(1.25); }
+        30% { transform: scale(1); }
+        45% { transform: scale(1.15); }
+        60% { transform: scale(1); }
+    }
+
+    .meter-container {
+        background: rgba(255,255,255,0.8); padding: 15px; border-radius: 15px; margin-bottom: 20px;
+    }
+
+    .meter-label { display: flex; justify-content: space-between; color: #4a4a4a; font-weight: 700; margin-bottom: 10px;}
+
+    input[type="range"] {
+        width: 100%; height: 8px; background: #ffe0b2; border-radius: 4px;
+        outline: none; -webkit-appearance: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%;
+        background: #ff4081; border: 3px solid #fff; box-shadow: 0 0 10px rgba(255,64,129,0.5);
+    }
+
+    .quote-display {
+        font-size: 19px; font-weight: 700; color: #880e4f;
+        min-height: 70px; display: flex; align-items: center; justify-content: center;
+        margin: 20px 0; line-height: 1.6;
+    }
+
+    .btn {
+        background: linear-gradient(135deg, #ff4081, #c2185b); color: white; border: none; border-radius: 30px;
+        padding: 16px 24px; font-size: 17px; font-family: 'Tajawal', sans-serif;
+        font-weight: 900; width: 100%; box-shadow: 0 8px 20px rgba(194, 24, 91, 0.4);
+        transition: transform 0.2s;
+        cursor: pointer;
+    }
+
+    .btn:active { transform: scale(0.95); }
+
+    input[type="text"] {
+        width: 100%; padding: 16px 20px; border-radius: 20px;
+        border: 2px solid rgba(216, 27, 96, 0.2); outline: none;
+        text-align: center; font-family: 'Tajawal'; font-weight: 700; font-size: 16px;
+        background: rgba(255,255,255,0.9); color: #880e4f; margin-bottom: 20px;
+        user-select: auto;
+    }
+
+    .long-text {
+        text-align: right; color: #4a4a4a; line-height: 1.9; font-size: 16px; font-weight: 700;
+        max-height: 60vh; overflow-y: auto; padding-left: 10px;
+    }
+
+    .long-text p { margin-bottom: 20px; border-right: 4px solid #ff4081; padding-right: 15px; }
+
+    .bottom-nav {
+        position: fixed; bottom: 0; left: 0; width: 100%;
+        background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(15px);
+        display: flex; justify-content: space-around; padding: 15px 0;
+        box-shadow: 0 -5px 20px rgba(0,0,0,0.05); z-index: 100;
+        border-top-left-radius: 20px; border-top-right-radius: 20px;
+    }
+
+    .nav-item {
+        font-size: 24px; color: #ff8a80; text-decoration: none;
+        transition: 0.3s; padding: 8px 20px; border-radius: 20px;
+        cursor: pointer;
+    }
+
+    .nav-item.active { background: #ffebee; color: #d81b60; transform: translateY(-5px); }
+
+    .toast {
+        visibility: hidden; min-width: 250px; background-color: rgba(30, 30, 30, 0.95);
+        color: #fff; text-align: center; border-radius: 30px; padding: 16px;
+        position: fixed; z-index: 1000; left: 50%; bottom: 90px;
+        transform: translateX(-50%); font-weight: 700; font-family: 'Tajawal';
+    }
+    .toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+    @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 90px; opacity: 1;} }
+    @keyframes fadeout { from {bottom: 90px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+
+    .audio-btn {
+        position: fixed; top: 20px; left: 20px; background: white;
+        border: none; border-radius: 50%; width: 45px; height: 45px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1); font-size: 20px; z-index: 100;
+        transition: 0.2s; cursor: pointer;
+    }
+    .audio-btn:active { transform: scale(0.9); }
+</style>
+</head>
+<body>
+    <div class="floating-hearts" id="bg-hearts"></div>
+    <button class="audio-btn" onclick="toggleAudio(event)" id="audio-btn">🎵</button>
+
+    <div class="main-container">
+        <div id="page-1" class="page active">
+            <div class="glass-card">
+                <h1>👑 أميرتي فطوم</h1>
+                <div class="badge" id="days-badge"></div>
+            </div>
+            <div class="glass-card">
+                <h2>رسالة اليوم ✨</h2>
+                <div class="quote-display" id="quote"></div>
+                <button class="btn" onclick="generateQuote()">تغيير الرسالة</button>
+            </div>
+        </div>
+
+        <div id="page-2" class="page">
+            <div class="glass-card">
+                <div class="heart-wrapper" onclick="triggerEffect()">
+                    <div class="glow"></div>
+                    <svg class="svg-heart" viewBox="0 0 32 29.6">
+                        <defs>
+                            <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#ff4081;stop-opacity:1" id="stop1"/>
+                                <stop offset="100%" style="stop-color:#c2185b;stop-opacity:1" id="stop2"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2
+                        c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z"/>
+                    </svg>
+                </div>
+                <div class="meter-container">
+                    <div class="meter-label">
+                        <span>مقياس عشقي:</span>
+                        <span id="meter-val" style="color: #d81b60;">100%</span>
+                    </div>
+                    <input type="range" id="love-meter" min="0" max="100" value="100">
+                </div>
+            </div>
+        </div>
+
+        <div id="page-3" class="page">
+            <div class="glass-card">
+                <h2>مذكرات قلبي 💌</h2>
+                <div class="long-text">
+                    <p>إلى من تربعت على عرش قلبي، إلى فطوم التي جعلت لحياتي معنى مختلفاً منذ يوم 19 يناير. لم أكن أعلم أن صدفة واحدة قادرة على تغيير كل هذا الخراب بداخلي إلى بستان يزهر باسمك.</p>
+                    <p>في كل مرة أنظر فيها إلى هاتفي وأرى رسالة منك، يتوقف الزمن للحظة، وأبتسم دون شعور. أنتِ لستِ فقط حبيبتي، أنتِ الصديقة، والملاذ، والوطن الذي ألجأ إليه عندما تتعبني الحياة.</p>
+                    <p>حتى في صمتك أجد راحة، وفي حديثك أجد شغفاً لا ينتهي. حاولت كثيراً أن أكتب لك ما يصف حجم شعوري، لكن اللغات كلها تعجز أمام تفاصيلك الصغيرة، ضحكتك، طريقتك في الحديث، وكل شيء يخصك.</p>
+                    <p>أعدك أن أبقى لك السند والأمان، أن أحبك في أسوأ حالاتك قبل أجملها، وأن أختارك كل يوم وكأنني أراك للمرة الأولى. أنتِ عالمي بأسره يا أجمل أقداري.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-4" class="page">
+            <div class="glass-card">
+                <h2>🗝️ الصندوق السري</h2>
+                <p style="color: #4a4a4a; margin-bottom: 20px;">اكتبي ما تشعرين به الآن أو أي كلمة حب، التطبيق سيفهم مشاعرك...</p>
+                <input type="text" id="secret" placeholder="اكتبي هنا...">
+                <button class="btn" onclick="verifySecret()">إرسال لقلبي</button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <div class="nav-item active" onclick="switchPage(1, this)">🏠</div>
+        <div class="nav-item" onclick="switchPage(2, this)">❤️</div>
+        <div class="nav-item" onclick="switchPage(3, this)">📖</div>
+        <div class="nav-item" onclick="switchPage(4, this)">🔐</div>
+    </nav>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        const qs = [
+            "أنتِ النور الذي أضاء عتمة أيامي ☀️",
+            "كل يوم معكِ هو بداية لعمر أجمل 🌸",
+            "لستِ فقط حبيبتي، أنتِ الطمأنينة التي أبحث عنها 💖",
+            "في عينيكِ أرى مستقبلي وكل أحلامي ✨",
+            "حبي لكِ ينمو مع كل ثانية تمر ♾️",
+            "أنتِ دعائي الذي استجابه الله لي 🙏",
+            "منذ 19 يناير، أصبحتِ أنتِ كل تواريخي المهمة 📅",
+            "صوتكِ هو الأغنية المفضلة لقلبي 🎶",
+            "يكفيني من الدنيا أنكِ معي 🥺",
+            "لو كان الحب يُرى، لغطى الكون خجلاً من جمالك 🎀"
+        ];
+
+        let cQ = "";
+        let isPlaying = false;
+        const audio = new Audio("ssstik.io_1777750277073.mp3");
+        audio.loop = true;
+
+        // ميزة إضافية: تشغيل الصوت تلقائياً عند أول ضغطة في أي مكان بالشاشة (لأن المتصفحات تمنع التشغيل التلقائي)
+        document.body.addEventListener('click', function playAudioOnInteraction() {
+            if (!isPlaying) {
+                audio.play().then(() => {
+                    isPlaying = true;
+                    document.getElementById('audio-btn').innerHTML = '⏸️';
+                }).catch(e => console.log("Audio waiting for user interaction"));
+            }
+            document.body.removeEventListener('click', playAudioOnInteraction);
+        }, { once: true });
+
+        function init() {
+            const start = new Date('2025-01-19');
+            const now = new Date();
+            const d = Math.floor((now - start) / (1000 * 60 * 60 * 24));
+            document.getElementById('days-badge').innerText = `نبضي ينتمي لكِ منذ ${d} يوماً 💖`;
+            generateQuote();
+            createFloatingHearts();
+        }
+
+        function switchPage(pageNum, el) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page-${pageNum}`).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function createFloatingHearts() {
+            const container = document.getElementById('bg-hearts');
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.classList.add('f-heart');
+                heart.innerHTML = ['💖', '✨', '🌸', '🎀'][Math.floor(Math.random() * 4)];
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = Math.random() * 3 + 4 + 's';
+                heart.style.fontSize = Math.random() * 15 + 15 + 'px';
+                container.appendChild(heart);
+                setTimeout(() => heart.remove(), 7000);
+            }, 800);
+        }
+
+        function generateQuote() {
+            let nQ = qs[Math.floor(Math.random() * qs.length)];
+            while(nQ === cQ) nQ = qs[Math.floor(Math.random() * qs.length)];
+            cQ = nQ;
+            document.getElementById('quote').innerText = nQ;
+        }
+
+        function triggerEffect() {
+            const s1 = document.getElementById('stop1');
+            const s2 = document.getElementById('stop2');
+            const colors = [['#ff4081', '#c2185b'], ['#e040fb', '#7b1fa2'], ['#ff5252', '#d32f2f']];
+            const c = colors[Math.floor(Math.random() * colors.length)];
+            s1.style.stopColor = c[0]; s2.style.stopColor = c[1];
+        }
+
+        document.getElementById('love-meter').addEventListener('input', (e) => {
+            if(e.target.value < 100) {
+                e.target.value = 100;
+                showToast("مستحيل ينقص يا روحي! ♾️");
+                document.getElementById('stop1').style.stopColor = "#d50000";
+                document.getElementById('stop2').style.stopColor = "#b71c1c";
+            }
+            document.getElementById('meter-val').innerText = e.target.value + "%";
+        });
+
+        function verifySecret() {
+            const input = document.getElementById('secret').value.trim().toLowerCase();
+            const validWords = ["احبك", "أحبك", "بحبك", "اعشقك", "أعشقك", "اموت", "فطوم", "فاطمة", "fatima", "fatoom", "love", "حبيبتي", "عمري", "روحي", "قلبي"];
+            
+            if (input === "") {
+                showToast("اكتبي شيئاً أولاً 🥺");
+                return;
+            }
+
+            const isMatch = validWords.some(word => input.includes(word));
+
+            if(isMatch) {
+                showToast("وصلني شعورك! وأنا أعشقك أكثر بكثير ♾️💖");
+                document.getElementById('secret').value = "";
+                triggerEffect();
+                if(!isPlaying) toggleAudio();
+            } else {
+                showToast("كلام جميل! لكن جربي كلمات مثل أحبك، أو اسمك 😉");
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById("toast");
+            t.innerText = msg;
+            t.className = "toast show";
+            setTimeout(() => t.className = t.className.replace("show", ""), 3000);
+        }
+
+        function toggleAudio(event) {
+            if(event) event.stopPropagation();
+            const btn = document.getElementById('audio-btn');
+            if (isPlaying) {
+                audio.pause();
+                btn.innerHTML = '🎵';
+            } else {
+                audio.play().then(() => {
+                    btn.innerHTML = '⏸️';
+                }).catch(e => {
+                    showToast("اضغطي على الشاشة أولاً لتفعيل الصوت");
+                });
+            }
+            isPlaying = !isPlaying;
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
